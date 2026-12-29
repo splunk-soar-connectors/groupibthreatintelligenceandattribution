@@ -302,7 +302,7 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
                                     f"Session error for container {container.get('source_data_identifier')}: {message}"
                                 )
                                 self.save_progress(
-                                    f"Warning: Session error encountered, skipping container. Consider reducing poll scope."
+                                    "Warning: Session error encountered, skipping container. Consider reducing poll scope."
                                 )
                                 continue
                             action_result.set_status(
