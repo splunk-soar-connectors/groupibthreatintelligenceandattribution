@@ -139,7 +139,16 @@ def extract_names_from_array(items, name_key="name"):
     return ", ".join(names) if names else None
 
 
-def create_artifact(name, cef, artifact_type="*other", label="gib_info", start_time=None, end_time=None, severity=None, **kwargs):
+def create_artifact(
+    name,
+    cef,
+    artifact_type="*other",
+    label="gib_info",
+    start_time=None,
+    end_time=None,
+    severity=None,
+    **kwargs,
+):
     """Factory function for creating artifact dictionaries."""
     artifact = {"name": name, "type": artifact_type, "label": label, "cef": cef}
     if start_time:

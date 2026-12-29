@@ -13,7 +13,11 @@ INDICATOR_COLLECTIONS = ["ioc/common"]
 INFO_COLLECTIONS = ["compromised/account_group"]
 
 # Mappings
-BASE_MAPPING_CONTAINER = {"source_data_identifier": "id", "sensitivity": "amber", "severity": "evaluation.severity"}
+BASE_MAPPING_CONTAINER = {
+    "source_data_identifier": "id",
+    "sensitivity": "amber",
+    "severity": "evaluation.severity",
+}
 BASE_MAPPING_ARTIFACT = {}
 
 # CEF base fields
@@ -65,7 +69,12 @@ SUSPICIOUS_IP_BASE_CEF = {
     "Portal Link": "portalLink",
 }
 
-SUSPICIOUS_IP_BASE_CONTAINER = {"name": "id", "start_time": "dateFirstSeen", "end_time": "dateLastSeen", "last_fetch": "seqUpdate"}
+SUSPICIOUS_IP_BASE_CONTAINER = {
+    "name": "id",
+    "start_time": "dateFirstSeen",
+    "end_time": "dateLastSeen",
+    "last_fetch": "seqUpdate",
+}
 
 SUSPICIOUS_IP_COLLECTIONS = [
     "suspicious_ip/scanner",
@@ -86,11 +95,21 @@ SUSPICIOUS_IP_ARRAY_FIELDS = {
 # Collection configurations
 INCIDENT_COLLECTIONS_INFO = {
     "ioc/common": {
-        "container": {"name": "id", "start_time": "dateFirstSeen", "end_time": "dateLastSeen", "last_fetch": "seqUpdate"},
+        "container": {
+            "name": "id",
+            "start_time": "dateFirstSeen",
+            "end_time": "dateLastSeen",
+            "last_fetch": "seqUpdate",
+        },
         "prefix": "IOC common",
     },
     "compromised/account_group": {
-        "container": {"name": "service.host", "start_time": "dateFirstSeen", "end_time": "dateLastSeen", "last_fetch": "seqUpdate"},
+        "container": {
+            "name": "service.host",
+            "start_time": "dateFirstSeen",
+            "end_time": "dateLastSeen",
+            "last_fetch": "seqUpdate",
+        },
         "artifacts": [
             {
                 "name": "*Compromised account",
@@ -132,7 +151,12 @@ INCIDENT_COLLECTIONS_INFO = {
         "prefix": "Data Breach",
     },
     "compromised/bank_card_group": {
-        "container": {"name": "cardInfo.number", "start_time": "dateFirstSeen", "end_time": "dateLastSeen", "last_fetch": "seqUpdate"},
+        "container": {
+            "name": "cardInfo.number",
+            "start_time": "dateFirstSeen",
+            "end_time": "dateLastSeen",
+            "last_fetch": "seqUpdate",
+        },
         "artifacts": [
             {
                 "name": "*Compromised card",
@@ -161,7 +185,11 @@ INCIDENT_COLLECTIONS_INFO = {
         "prefix": "Bank Card Group",
     },
     "compromised/masked_card": {
-        "container": {"name": "cardInfo.number", "start_time": "dateDetected", "last_fetch": "seqUpdate"},
+        "container": {
+            "name": "cardInfo.number",
+            "start_time": "dateDetected",
+            "last_fetch": "seqUpdate",
+        },
         "artifacts": [
             {
                 "name": "*Compromised card",
@@ -235,7 +263,12 @@ INCIDENT_COLLECTIONS_INFO = {
         "prefix": "Masked Card",
     },
     "malware/config": {
-        "container": {"name": "hash", "start_time": "dateFirstSeen", "end_time": "dateLastSeen", "last_fetch": "seqUpdate"},
+        "container": {
+            "name": "hash",
+            "start_time": "dateFirstSeen",
+            "end_time": "dateLastSeen",
+            "last_fetch": "seqUpdate",
+        },
         "artifacts": [
             {
                 "name": "*Malware config",
@@ -278,7 +311,12 @@ INCIDENT_COLLECTIONS_INFO = {
         "prefix": "Public Leak",
     },
     "osi/git_repository": {
-        "container": {"name": "name", "start_time": "dateCreated", "end_time": "dateDetected", "last_fetch": "seqUpdate"},
+        "container": {
+            "name": "name",
+            "start_time": "dateCreated",
+            "end_time": "dateDetected",
+            "last_fetch": "seqUpdate",
+        },
         "artifacts": [
             {
                 "name": "*Git repository info",
@@ -386,7 +424,12 @@ INCIDENT_COLLECTIONS_INFO = {
         "prefix": "Suspicious IP VPN",
     },
     "attacks/ddos": {
-        "container": {"name": "id", "start_time": "dateBegin", "end_time": "dateEnd", "last_fetch": "seqUpdate"},
+        "container": {
+            "name": "id",
+            "start_time": "dateBegin",
+            "end_time": "dateEnd",
+            "last_fetch": "seqUpdate",
+        },
         "artifacts": [
             {"name": "*cnc", "type": "*network", "start_time": "dateBegin", "cef": BASE_CNC},
             {
@@ -472,7 +515,12 @@ INCIDENT_COLLECTIONS_INFO = {
         "prefix": "Deface Attack",
     },
     "attacks/phishing_group": {
-        "container": {"name": "domain", "start_time": "date.detected", "end_time": "date.blocked", "last_fetch": "seqUpdate"},
+        "container": {
+            "name": "domain",
+            "start_time": "date.detected",
+            "end_time": "date.blocked",
+            "last_fetch": "seqUpdate",
+        },
         "artifacts": [
             {
                 "name": "*Phishing",
@@ -516,7 +564,12 @@ INCIDENT_COLLECTIONS_INFO = {
         "prefix": "Phishing",
     },
     "attacks/phishing_kit": {
-        "container": {"name": "hash", "start_time": "dateDetected", "end_time": "dateLastSeen", "last_fetch": "seqUpdate"},
+        "container": {
+            "name": "hash",
+            "start_time": "dateDetected",
+            "end_time": "dateLastSeen",
+            "last_fetch": "seqUpdate",
+        },
         "artifacts": [
             {
                 "name": "*Phishing kit",
@@ -557,5 +610,9 @@ BASE_MAX_ARTIFACTS_COUNT = 1000
 
 # Error messages
 ERROR_CODE_MESSAGE = "Error code unavailable"
-ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and/or action parameters"
-GIB_STATE_FILE_CORRUPT_ERROR = "Unexpected file format when getting data. Resetting the state file. Please try again."
+ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and/or action parameters"
+)
+GIB_STATE_FILE_CORRUPT_ERROR = (
+    "Unexpected file format when getting data. Resetting the state file. Please try again."
+)

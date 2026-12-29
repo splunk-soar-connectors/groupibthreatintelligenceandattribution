@@ -91,7 +91,9 @@ def handle_whois_ip(param, connector):
                     if last_seen:
                         try:
                             parsed_date = parse(last_seen)
-                            if parsed_date and (most_recent_date is None or parsed_date > most_recent_date):
+                            if parsed_date and (
+                                most_recent_date is None or parsed_date > most_recent_date
+                            ):
                                 most_recent_date = parsed_date
                                 most_recent_entry = history_entry
                                 most_recent_last_seen = last_seen
@@ -110,7 +112,11 @@ def handle_whois_ip(param, connector):
                     # Find inetnum entry (most relevant for IP info)
                     inetnum_data = None
                     for data_item in data_array:
-                        if data_item and isinstance(data_item, dict) and data_item.get("type") == "inetnum":
+                        if (
+                            data_item
+                            and isinstance(data_item, dict)
+                            and data_item.get("type") == "inetnum"
+                        ):
                             inetnum_data = data_item
                             break
 
@@ -195,7 +201,9 @@ def handle_whois_ip(param, connector):
         if whois_data:
             action_result.add_data(whois_data)
             action_result.update_summary({"total_objects": 1, "total_objects_successful": 1})
-            action_result.set_status(phantom.APP_SUCCESS, f"Successfully retrieved WHOIS data for IP: {ip}")
+            action_result.set_status(
+                phantom.APP_SUCCESS, f"Successfully retrieved WHOIS data for IP: {ip}"
+            )
         else:
             action_result.set_status(phantom.APP_SUCCESS, f"No WHOIS data found for IP: {ip}")
 
@@ -222,13 +230,17 @@ def handle_whois_domain(param, connector):
         response = connector._gib_tia_connector.graph_domain_search(domain)
 
         if not response or not isinstance(response, dict):
-            return action_result.set_status(phantom.APP_ERROR, f"Invalid API response for domain: {domain}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Invalid API response for domain: {domain}"
+            )
 
         top_level_created = response.get("created_at")
         whois_list = response.get("whois", [])
 
         if not whois_list:
-            return action_result.set_status(phantom.APP_SUCCESS, f"No WHOIS data found for domain: {domain}")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, f"No WHOIS data found for domain: {domain}"
+            )
 
         # Find level 2 entry (most detailed), or use last entry
         whois_entry = None
@@ -286,11 +298,19 @@ def handle_whois_domain(param, connector):
         if has_data:
             action_result.add_data(domain_data)
             action_result.update_summary(
-                {"Domain": domain, "Registrar": domain_data.get("registrar"), "Creation Date": domain_data.get("creationDate")}
+                {
+                    "Domain": domain,
+                    "Registrar": domain_data.get("registrar"),
+                    "Creation Date": domain_data.get("creationDate"),
+                }
             )
-            action_result.set_status(phantom.APP_SUCCESS, f"Successfully retrieved WHOIS data for domain: {domain}")
+            action_result.set_status(
+                phantom.APP_SUCCESS, f"Successfully retrieved WHOIS data for domain: {domain}"
+            )
         else:
-            action_result.set_status(phantom.APP_SUCCESS, f"WHOIS data found but key fields empty for domain: {domain}")
+            action_result.set_status(
+                phantom.APP_SUCCESS, f"WHOIS data found but key fields empty for domain: {domain}"
+            )
 
     except Exception as e:
         error_message = connector._get_error_message_from_exception(e)
@@ -336,7 +356,9 @@ def handle_ip_scoring(param, connector):
         if ip_data:
             scoring_result = {"ip": ip_data.get("ip", ip), "score": ip_data.get("riskScore", 0)}
             action_result.add_data(scoring_result)
-            action_result.set_status(phantom.APP_SUCCESS, f"Successfully retrieved score for IP: {ip}")
+            action_result.set_status(
+                phantom.APP_SUCCESS, f"Successfully retrieved score for IP: {ip}"
+            )
         else:
             action_result.set_status(phantom.APP_SUCCESS, f"No scoring data found for IP: {ip}")
 

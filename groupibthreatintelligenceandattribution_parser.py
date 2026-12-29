@@ -86,7 +86,9 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
             pass
 
     artifact_keys_list = collection_info.get("artifacts", [])
-    artifacts_list = chunk.bulk_parse_portion([{**BASE_MAPPING_ARTIFACT, **a} for a in artifact_keys_list])
+    artifacts_list = chunk.bulk_parse_portion(
+        [{**BASE_MAPPING_ARTIFACT, **a} for a in artifact_keys_list]
+    )
 
     # Ensure artifacts_list is always a list (bulk_parse_portion may return None)
     if artifacts_list is None:
@@ -240,7 +242,11 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                 if event and isinstance(event, dict):
                     event_cnc = event.get("cnc")
                     if event_cnc and isinstance(event_cnc, dict):
-                        if event_cnc.get("domain") or event_cnc.get("url") or get_nested_value(event_cnc, "ipv4.ip"):
+                        if (
+                            event_cnc.get("domain")
+                            or event_cnc.get("url")
+                            or get_nested_value(event_cnc, "ipv4.ip")
+                        ):
                             cnc_data = event_cnc
                             break
 
@@ -297,17 +303,28 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
 
                     # Add applied filters
                     if filters:
-                        applied = [k for k in ["combolist", "unique", "probable_corporate_access"] if filters.get(k)]
+                        applied = [
+                            k
+                            for k in ["combolist", "unique", "probable_corporate_access"]
+                            if filters.get(k)
+                        ]
                         if applied:
                             source_details_cef["Applied data filter"] = ", ".join(applied)
 
                     event_artifacts.append(
-                        create_artifact("Source&Details", source_details_cef, start_time=base_start_time, end_time=base_end_time)
+                        create_artifact(
+                            "Source&Details",
+                            source_details_cef,
+                            start_time=base_start_time,
+                            end_time=base_end_time,
+                        )
                     )
 
                     # Create Host information artifact if indexed data exists
                     indexed_data = get_nested_value(latest_event, "additionalData.indexed") or {}
-                    if indexed_data and any(indexed_data.get(f) for f in HOST_INFO_FIELD_MAPPING.keys()):
+                    if indexed_data and any(
+                        indexed_data.get(f) for f in HOST_INFO_FIELD_MAPPING.keys()
+                    ):
                         host_info_cef = {**BASE_CEF_LIST}
                         if item.get("id"):
                             host_info_cef["externalId"] = item.get("id")
@@ -318,7 +335,12 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                                 host_info_cef[dest_field] = value
 
                         event_artifacts.append(
-                            create_artifact("Host information structured", host_info_cef, start_time=base_start_time, end_time=base_end_time)
+                            create_artifact(
+                                "Host information structured",
+                                host_info_cef,
+                                start_time=base_start_time,
+                                end_time=base_end_time,
+                            )
                         )
 
             # Build final artifacts list
@@ -326,7 +348,9 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
             if compromised_account_artifact:
                 final_artifacts.append(compromised_account_artifact)
             else:
-                debug_print(f"Warning: '*Compromised account' artifact not found for item {item.get('id', 'unknown')}")
+                debug_print(
+                    f"Warning: '*Compromised account' artifact not found for item {item.get('id', 'unknown')}"
+                )
                 if artifacts_list[i]:
                     final_artifacts.append(artifacts_list[i][0])
 
@@ -490,17 +514,23 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                     "fileHashSha256": file_info.get("sha256"),
                     "Timestamp": file_info.get("timestamp"),
                 }
-                additional_artifacts.append(create_artifact("*File details", cef, "*file", "gib_indicator"))
+                additional_artifacts.append(
+                    create_artifact("*File details", cef, "*file", "gib_indicator")
+                )
 
             # Process IP list
             for ip in filter(None, item.get("ipList", [])):
                 cef = {**BASE_CEF_LIST, "destinationAddress": ip}
-                additional_artifacts.append(create_artifact(f"IP: {ip}", cef, "*network", "gib_indicator"))
+                additional_artifacts.append(
+                    create_artifact(f"IP: {ip}", cef, "*network", "gib_indicator")
+                )
 
             # Process domain list
             for domain in filter(None, item.get("domainList", [])):
                 cef = {**BASE_CEF_LIST, "destinationDnsDomain": domain}
-                additional_artifacts.append(create_artifact(f"Domain: {domain}", cef, "*network", "gib_indicator"))
+                additional_artifacts.append(
+                    create_artifact(f"Domain: {domain}", cef, "*network", "gib_indicator")
+                )
 
             artifacts_list[i].extend(additional_artifacts)
 
@@ -533,7 +563,9 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                 cef = {**BASE_CEF_LIST, "destinationAddress": ip_addr}
                 if isinstance(ip_info, dict):
                     extract_ipv4_fields(ip_info, cef)
-                additional_artifacts.append(create_artifact(f"IP: {ip_addr}", cef, "*network", "gib_indicator"))
+                additional_artifacts.append(
+                    create_artifact(f"IP: {ip_addr}", cef, "*network", "gib_indicator")
+                )
 
             # Process phishing array (individual phishing URLs)
             for phishing in filter(None, item.get("phishing", [])):
@@ -555,7 +587,9 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                 if phishing_objectives:
                     cef["Objective"] = ", ".join(phishing_objectives)
 
-                additional_artifacts.append(create_artifact("*Phishing URL", cef, "*network", "gib_indicator"))
+                additional_artifacts.append(
+                    create_artifact("*Phishing URL", cef, "*network", "gib_indicator")
+                )
 
             artifacts_list[i].extend(additional_artifacts)
 
@@ -599,7 +633,9 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                     "File Name": download.get("fileName"),
                     "Date": download.get("date"),
                 }
-                additional_artifacts.append(create_artifact("*Download source", cef, "*network", "gib_indicator"))
+                additional_artifacts.append(
+                    create_artifact("*Download source", cef, "*network", "gib_indicator")
+                )
 
             # Process variables array (limit values to prevent oversized data)
             # Use "or []" because item.get("variables", []) returns None if key exists with None value
@@ -608,7 +644,9 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                 # Ensure values are strings and limit total length to prevent issues
                 if values and isinstance(values, list):
                     str_values = [str(v)[:500] for v in values if v]  # Truncate long values
-                    values_str = "; ".join(str_values[:20]) if str_values else None  # Limit to 20 items
+                    values_str = (
+                        "; ".join(str_values[:20]) if str_values else None
+                    )  # Limit to 20 items
                     if len(str_values) > 20:
                         values_str += f"; ... (+{len(str_values) - 20} more)"
                 else:

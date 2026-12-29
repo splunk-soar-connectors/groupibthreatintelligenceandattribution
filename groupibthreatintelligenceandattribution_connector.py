@@ -24,7 +24,11 @@ from dateparser import parse
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from groupibthreatintelligenceandattribution_actions import handle_ip_scoring, handle_whois_domain, handle_whois_ip
+from groupibthreatintelligenceandattribution_actions import (
+    handle_ip_scoring,
+    handle_whois_domain,
+    handle_whois_ip,
+)
 from groupibthreatintelligenceandattribution_consts import *
 from groupibthreatintelligenceandattribution_parser import parse_artifacts
 from groupibthreatintelligenceandattribution_utils import config_to_int_flag
@@ -38,7 +42,14 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
         self._collections = {}
 
     def _setup_generator(
-        self, collection_name, date_start, date_end=None, last_fetch=None, probable_corporate_access=None, unique=None, combolist=None
+        self,
+        collection_name,
+        date_start,
+        date_end=None,
+        last_fetch=None,
+        probable_corporate_access=None,
+        unique=None,
+        combolist=None,
     ):
         """Set up the data generator for a collection."""
         collection_info = INCIDENT_COLLECTIONS_INFO.get(collection_name, {})
@@ -58,7 +69,9 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
                 seq_update = 0
                 self.debug_print(f"Warning: Unexpected last_fetch type for {collection_name}")
         elif date_start:
-            seq_update_dict = self._gib_tia_connector.get_seq_update_dict(date_start, collection_name)
+            seq_update_dict = self._gib_tia_connector.get_seq_update_dict(
+                date_start, collection_name
+            )
             if isinstance(seq_update_dict, dict):
                 seq_update = seq_update_dict.get(collection_name, 0)
             elif isinstance(seq_update_dict, int | float | str):
@@ -74,7 +87,9 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
         if collection_name == "compromised/breached":
             if not last_fetch:
                 last_fetch = date_start
-            generator = self._gib_tia_connector.create_search_generator(collection_name=collection_name, date_from=last_fetch, date_to=date_end)
+            generator = self._gib_tia_connector.create_search_generator(
+                collection_name=collection_name, date_from=last_fetch, date_to=date_end
+            )
         else:
             generator_kwargs = {"collection_name": collection_name, "sequpdate": seq_update}
 
@@ -98,7 +113,9 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
 
     def _parse_artifacts(self, chunk, collection_info, collection_name, filters=None):
         """Delegate to the parser module."""
-        return parse_artifacts(chunk, collection_info, collection_name, debug_print=self.debug_print, filters=filters)
+        return parse_artifacts(
+            chunk, collection_info, collection_name, debug_print=self.debug_print, filters=filters
+        )
 
     def _log_filter_status(self, filter_name, filter_value):
         """Log filter status for debugging."""
@@ -114,7 +131,9 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
         return {
             "combolist": combolist == 1 if combolist is not None else False,
             "unique": unique == 1 if unique is not None else False,
-            "probable_corporate_access": probable_corporate_access == 1 if probable_corporate_access is not None else False,
+            "probable_corporate_access": probable_corporate_access == 1
+            if probable_corporate_access is not None
+            else False,
         }
 
     def _get_error_message_from_exception(self, e):
@@ -174,8 +193,12 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
 
             if collection_name == "compromised/account_group":
                 unique = config_to_int_flag(config.get("compromised_account_group_unique", False))
-                combolist = config_to_int_flag(config.get("compromised_account_group_combolist", False))
-                probable_corporate_access = config_to_int_flag(config.get("compromised_account_group_probable_corporate_access", False))
+                combolist = config_to_int_flag(
+                    config.get("compromised_account_group_combolist", False)
+                )
+                probable_corporate_access = config_to_int_flag(
+                    config.get("compromised_account_group_probable_corporate_access", False)
+                )
                 self._log_filter_status("Probable corporate access", probable_corporate_access)
                 self._log_filter_status("Unique", unique)
                 self._log_filter_status("Combolist", combolist)
@@ -184,8 +207,16 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
 
             try:
                 if is_manual_poll:
-                    start_time = parse(str(param.get("start_time"))).strftime(GIB_DATE_FORMAT) if param.get("start_time") else date_start
-                    end_time = parse(str(param.get("end_time"))).strftime(GIB_DATE_FORMAT) if param.get("end_time") else None
+                    start_time = (
+                        parse(str(param.get("start_time"))).strftime(GIB_DATE_FORMAT)
+                        if param.get("start_time")
+                        else date_start
+                    )
+                    end_time = (
+                        parse(str(param.get("end_time"))).strftime(GIB_DATE_FORMAT)
+                        if param.get("end_time")
+                        else None
+                    )
                     generator, collection_info = self._setup_generator(
                         collection_name,
                         start_time,
@@ -208,25 +239,37 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
                 for chunk in generator:
                     portion = chunk.parse_portion()
                     filters = self._build_filters_dict(probable_corporate_access, unique, combolist)
-                    artifacts_list = self._parse_artifacts(chunk, collection_info, collection_name, filters=filters)
+                    artifacts_list = self._parse_artifacts(
+                        chunk, collection_info, collection_name, filters=filters
+                    )
 
                     for i, feed in enumerate(portion):
                         feed["name"] = f"{collection_info.get('prefix', '')}: {feed.get('name')}"
                         severity = self._transform_severity(feed)
 
                         # Set high severity for hash-only IOC containers
-                        current_artifacts = artifacts_list[i] if i < len(artifacts_list) and artifacts_list[i] else []
+                        current_artifacts = (
+                            artifacts_list[i]
+                            if i < len(artifacts_list) and artifacts_list[i]
+                            else []
+                        )
                         if collection_name == "ioc/common" and current_artifacts:
-                            if all(a.get("name", "").startswith("Hash (") for a in current_artifacts):
+                            if all(
+                                a.get("name", "").startswith("Hash (") for a in current_artifacts
+                            ):
                                 severity = "high"
 
                         feed["severity"] = severity
                         last_fetch = feed.pop("last_fetch")
 
                         if feed.get("start_time"):
-                            feed["start_time"] = parse(feed.get("start_time")).strftime(SPLUNK_DATE_FORMAT)
+                            feed["start_time"] = parse(feed.get("start_time")).strftime(
+                                SPLUNK_DATE_FORMAT
+                            )
                         if feed.get("end_time"):
-                            feed["end_time"] = parse(feed.get("end_time")).strftime(SPLUNK_DATE_FORMAT)
+                            feed["end_time"] = parse(feed.get("end_time")).strftime(
+                                SPLUNK_DATE_FORMAT
+                            )
 
                         container = {**feed, **BASE_CONTAINER}
                         ret_val, message, container_id = self.save_container(container)
@@ -246,19 +289,32 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
                                 self.debug_print(f"Skipping artifacts for {status} container")
                                 continue
                             base_artifact["label"] = "gib update indicator"
-                            self.debug_print(f"Container {container.get('source_data_identifier')} exists, updating")
+                            self.debug_print(
+                                f"Container {container.get('source_data_identifier')} exists, updating"
+                            )
                         elif phantom.is_fail(ret_val):
                             # Check if this is a session timeout error - log and continue rather than abort
-                            if "session token" in message.lower() or "authentication failed" in message.lower():
-                                self.debug_print(f"Session error for container {container.get('source_data_identifier')}: {message}")
-                                self.save_progress(f"Warning: Session error encountered, skipping container. Consider reducing poll scope.")
+                            if (
+                                "session token" in message.lower()
+                                or "authentication failed" in message.lower()
+                            ):
+                                self.debug_print(
+                                    f"Session error for container {container.get('source_data_identifier')}: {message}"
+                                )
+                                self.save_progress(
+                                    f"Warning: Session error encountered, skipping container. Consider reducing poll scope."
+                                )
                                 continue
-                            action_result.set_status(phantom.APP_ERROR, f"Error ingesting feed: {message}")
+                            action_result.set_status(
+                                phantom.APP_ERROR, f"Error ingesting feed: {message}"
+                            )
                             return action_result.get_status()
                         else:
                             if is_manual_poll:
                                 container_count += 1
-                                if container_count >= param.get("container_count", BASE_MAX_CONTAINERS_COUNT):
+                                if container_count >= param.get(
+                                    "container_count", BASE_MAX_CONTAINERS_COUNT
+                                ):
                                     limit_reached = True
 
                         self.debug_print(f"Container saved: {container_id}")
@@ -270,22 +326,37 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
                         artifacts = []
                         for artifact in current_artifacts:
                             if artifact.get("start_time"):
-                                artifact["start_time"] = parse(artifact.get("start_time")).strftime(SPLUNK_DATE_FORMAT)
+                                artifact["start_time"] = parse(artifact.get("start_time")).strftime(
+                                    SPLUNK_DATE_FORMAT
+                                )
                             if artifact.get("end_time"):
-                                artifact["end_time"] = parse(artifact.get("end_time")).strftime(SPLUNK_DATE_FORMAT)
+                                artifact["end_time"] = parse(artifact.get("end_time")).strftime(
+                                    SPLUNK_DATE_FORMAT
+                                )
 
                             artifact_severity = artifact.get("severity") or severity
-                            artifacts.append({**artifact, **base_artifact, "container_id": container_id, "severity": artifact_severity})
+                            artifacts.append(
+                                {
+                                    **artifact,
+                                    **base_artifact,
+                                    "container_id": container_id,
+                                    "severity": artifact_severity,
+                                }
+                            )
 
                             if is_manual_poll:
                                 artifacts_count += 1
-                                if artifacts_count >= param.get("artifact_count", BASE_MAX_ARTIFACTS_COUNT):
+                                if artifacts_count >= param.get(
+                                    "artifact_count", BASE_MAX_ARTIFACTS_COUNT
+                                ):
                                     limit_reached = True
                                     break
 
                         if artifacts:
                             ret_val, message, _ = self.save_artifacts(artifacts)
-                            self.debug_print(f"Artifacts saved for container {container_id}: {message}")
+                            self.debug_print(
+                                f"Artifacts saved for container {container_id}: {message}"
+                            )
 
                         if limit_reached:
                             break
@@ -337,7 +408,11 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
         self._state = self.load_state()
         config = self.get_config()
 
-        self._gib_tia_connector = TIPoller(username=config.get("username"), api_key=config.get("api_key"), api_url=config.get("base_url"))
+        self._gib_tia_connector = TIPoller(
+            username=config.get("username"),
+            api_key=config.get("api_key"),
+            api_url=config.get("base_url"),
+        )
         self._gib_tia_connector.set_verify(verify=not config.get("insecure", False))
 
         # Load enabled collections with their start dates
@@ -396,7 +471,9 @@ def main():
 
     if username and password:
         try:
-            login_url = GroupIbThreatIntelligenceAndAttributionConnector._get_phantom_base_url() + "/login"
+            login_url = (
+                GroupIbThreatIntelligenceAndAttributionConnector._get_phantom_base_url() + "/login"
+            )
             print("Accessing the Login page")
             r = requests.get(login_url, verify=False, timeout=30)  # nosec B501
             csrftoken = r.cookies["csrftoken"]
