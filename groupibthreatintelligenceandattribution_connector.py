@@ -24,12 +24,12 @@ from dateparser import parse
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
+import groupibthreatintelligenceandattribution_consts as consts
 from groupibthreatintelligenceandattribution_actions import (
     handle_ip_scoring,
     handle_whois_domain,
     handle_whois_ip,
 )
-from groupibthreatintelligenceandattribution_consts import *
 from groupibthreatintelligenceandattribution_parser import parse_artifacts
 from groupibthreatintelligenceandattribution_utils import config_to_int_flag
 
@@ -52,8 +52,8 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
         combolist=None,
     ):
         """Set up the data generator for a collection."""
-        collection_info = INCIDENT_COLLECTIONS_INFO.get(collection_name, {})
-        keys = {**BASE_MAPPING_CONTAINER, **collection_info.get("container", {})}
+        collection_info = consts.INCIDENT_COLLECTIONS_INFO.get(collection_name, {})
+        keys = {**consts.BASE_MAPPING_CONTAINER, **collection_info.get("container", {})}
         self._gib_tia_connector.set_keys(collection_name, keys)
 
         # Determine seq_update from last_fetch or date_start
@@ -138,8 +138,8 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
 
     def _get_error_message_from_exception(self, e):
         """Extract error message from exception."""
-        error_code = ERROR_CODE_MESSAGE
-        error_message = ERROR_MESSAGE_UNAVAILABLE
+        error_code = consts.ERROR_CODE_MESSAGE
+        error_message = consts.ERROR_MESSAGE_UNAVAILABLE
         try:
             if e.args:
                 if len(e.args) > 1:
@@ -208,12 +208,12 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
             try:
                 if is_manual_poll:
                     start_time = (
-                        parse(str(param.get("start_time"))).strftime(GIB_DATE_FORMAT)
+                        parse(str(param.get("start_time"))).strftime(consts.GIB_DATE_FORMAT)
                         if param.get("start_time")
                         else date_start
                     )
                     end_time = (
-                        parse(str(param.get("end_time"))).strftime(GIB_DATE_FORMAT)
+                        parse(str(param.get("end_time"))).strftime(consts.GIB_DATE_FORMAT)
                         if param.get("end_time")
                         else None
                     )
@@ -264,23 +264,23 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
 
                         if feed.get("start_time"):
                             feed["start_time"] = parse(feed.get("start_time")).strftime(
-                                SPLUNK_DATE_FORMAT
+                                consts.SPLUNK_DATE_FORMAT
                             )
                         if feed.get("end_time"):
                             feed["end_time"] = parse(feed.get("end_time")).strftime(
-                                SPLUNK_DATE_FORMAT
+                                consts.SPLUNK_DATE_FORMAT
                             )
 
-                        container = {**feed, **BASE_CONTAINER}
+                        container = {**feed, **consts.BASE_CONTAINER}
                         ret_val, message, container_id = self.save_container(container)
 
                         # Select appropriate artifact base
-                        if collection_name in INDICATOR_COLLECTIONS:
-                            base_artifact = BASE_ARTIFACT_INDICATOR
-                        elif collection_name in INFO_COLLECTIONS:
-                            base_artifact = BASE_ARTIFACT_INFO
+                        if collection_name in consts.INDICATOR_COLLECTIONS:
+                            base_artifact = consts.BASE_ARTIFACT_INDICATOR
+                        elif collection_name in consts.INFO_COLLECTIONS:
+                            base_artifact = consts.BASE_ARTIFACT_INFO
                         else:
-                            base_artifact = BASE_ARTIFACT
+                            base_artifact = consts.BASE_ARTIFACT
 
                         if message == "Duplicate container found":
                             duplication_container_info = self.get_container_info(container_id)
@@ -313,7 +313,7 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
                             if is_manual_poll:
                                 container_count += 1
                                 if container_count >= param.get(
-                                    "container_count", BASE_MAX_CONTAINERS_COUNT
+                                    "container_count", consts.BASE_MAX_CONTAINERS_COUNT
                                 ):
                                     limit_reached = True
 
@@ -327,11 +327,11 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
                         for artifact in current_artifacts:
                             if artifact.get("start_time"):
                                 artifact["start_time"] = parse(artifact.get("start_time")).strftime(
-                                    SPLUNK_DATE_FORMAT
+                                    consts.SPLUNK_DATE_FORMAT
                                 )
                             if artifact.get("end_time"):
                                 artifact["end_time"] = parse(artifact.get("end_time")).strftime(
-                                    SPLUNK_DATE_FORMAT
+                                    consts.SPLUNK_DATE_FORMAT
                                 )
 
                             artifact_severity = artifact.get("severity") or severity
@@ -347,7 +347,7 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
                             if is_manual_poll:
                                 artifacts_count += 1
                                 if artifacts_count >= param.get(
-                                    "artifact_count", BASE_MAX_ARTIFACTS_COUNT
+                                    "artifact_count", consts.BASE_MAX_ARTIFACTS_COUNT
                                 ):
                                     limit_reached = True
                                     break
@@ -416,7 +416,7 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
         self._gib_tia_connector.set_verify(verify=not config.get("insecure", False))
 
         # Load enabled collections with their start dates
-        for collection in INCIDENT_COLLECTIONS_INFO.keys():
+        for collection in consts.INCIDENT_COLLECTIONS_INFO.keys():
             modified_collection = collection.replace("/", "_")
             if config.get(modified_collection):
                 start_date_key = modified_collection + "_start"
@@ -425,13 +425,13 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
                 if not start_date_value:
                     # Default to 3 days ago
                     default_start = datetime.now() - timedelta(days=3)
-                    parsed_date = default_start.strftime(GIB_DATE_FORMAT)
+                    parsed_date = default_start.strftime(consts.GIB_DATE_FORMAT)
                     self._collections[collection] = parsed_date
                     self.debug_print(f"No start date for {collection}, using 3 days ago")
                     continue
 
                 try:
-                    parsed_date = parse(start_date_value).strftime(GIB_DATE_FORMAT)
+                    parsed_date = parse(start_date_value).strftime(consts.GIB_DATE_FORMAT)
                     self._collections[collection] = parsed_date
                 except Exception as e:
                     message = "Invalid date format. Use: 2020-01-01, January 1 2020, or 3 days"

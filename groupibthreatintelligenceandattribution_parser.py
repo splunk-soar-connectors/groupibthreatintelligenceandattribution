@@ -13,7 +13,7 @@
 # limitations under the License.
 """Artifact parser for Group-IB Threat Intelligence Connector."""
 
-from groupibthreatintelligenceandattribution_consts import *
+import groupibthreatintelligenceandattribution_consts as consts
 from groupibthreatintelligenceandattribution_utils import (
     create_artifact,
     determine_hash_type,
@@ -31,7 +31,7 @@ from groupibthreatintelligenceandattribution_utils import (
 
 def _process_suspicious_ip_collection(items, artifacts_list, collection_name, debug_print=None):
     """Process suspicious_ip/* collections with common logic."""
-    array_field = SUSPICIOUS_IP_ARRAY_FIELDS.get(collection_name)
+    array_field = consts.SUSPICIOUS_IP_ARRAY_FIELDS.get(collection_name)
 
     # Map collection to the human-readable field name for array fields
     array_field_names = {
@@ -87,7 +87,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
 
     artifact_keys_list = collection_info.get("artifacts", [])
     artifacts_list = chunk.bulk_parse_portion(
-        [{**BASE_MAPPING_ARTIFACT, **a} for a in artifact_keys_list]
+        [{**consts.BASE_MAPPING_ARTIFACT, **a} for a in artifact_keys_list]
     )
 
     # Ensure artifacts_list is always a list (bulk_parse_portion may return None)
@@ -107,7 +107,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
             base_start_time = item.get("dateFirstSeen") or None
             base_end_time = item.get("dateLastSeen") or None
 
-            base_cef = {**BASE_CEF_LIST}
+            base_cef = {**consts.BASE_CEF_LIST}
             if item.get("id"):
                 base_cef["*id"] = item.get("id")
 
@@ -252,7 +252,9 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
 
             # Add CNC fields to main artifact
             if cnc_data and compromised_account_artifact:
-                compromised_cef = compromised_account_artifact.get("cef") or {**BASE_CEF_LIST}
+                compromised_cef = compromised_account_artifact.get("cef") or {
+                    **consts.BASE_CEF_LIST
+                }
                 if cnc_data.get("domain"):
                     compromised_cef["sourceHostName"] = cnc_data.get("domain")
                 if cnc_data.get("url"):
@@ -280,7 +282,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                     threat_actor_data = latest_event.get("threatActor") or {}
 
                     # Create Source&Details artifact
-                    source_details_cef = {**BASE_CEF_LIST}
+                    source_details_cef = {**consts.BASE_CEF_LIST}
                     if item.get("id"):
                         source_details_cef["externalId"] = item.get("id")
 
@@ -323,13 +325,13 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                     # Create Host information artifact if indexed data exists
                     indexed_data = get_nested_value(latest_event, "additionalData.indexed") or {}
                     if indexed_data and any(
-                        indexed_data.get(f) for f in HOST_INFO_FIELD_MAPPING.keys()
+                        indexed_data.get(f) for f in consts.HOST_INFO_FIELD_MAPPING.keys()
                     ):
-                        host_info_cef = {**BASE_CEF_LIST}
+                        host_info_cef = {**consts.BASE_CEF_LIST}
                         if item.get("id"):
                             host_info_cef["externalId"] = item.get("id")
 
-                        for src_field, dest_field in HOST_INFO_FIELD_MAPPING.items():
+                        for src_field, dest_field in consts.HOST_INFO_FIELD_MAPPING.items():
                             value = indexed_data.get(src_field)
                             if value:
                                 host_info_cef[dest_field] = value
@@ -396,7 +398,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                 event_source = event.get("source") or {}
 
                 cef = {
-                    **BASE_CEF_LIST,
+                    **consts.BASE_CEF_LIST,
                     "externalId": event.get("id"),
                     "CVV": event_card.get("cvv"),
                     "Valid Thru": event_card.get("validThru"),
@@ -419,7 +421,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
 
             artifacts_list[i].extend(additional_artifacts)
 
-    elif collection_name in SUSPICIOUS_IP_COLLECTIONS:
+    elif collection_name in consts.SUSPICIOUS_IP_COLLECTIONS:
         items = get_items_from_chunk(chunk)
         _process_suspicious_ip_collection(items, artifacts_list, collection_name, debug_print)
 
@@ -433,7 +435,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
             additional_artifacts = []
             for link in filter(None, item.get("linkList", [])):
                 cef = {
-                    **BASE_CEF_LIST,
+                    **consts.BASE_CEF_LIST,
                     "Author": link.get("author"),
                     "Source": link.get("source"),
                     "Date Detected": link.get("dateDetected"),
@@ -456,7 +458,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
             # Process contributors
             for contributor in filter(None, item.get("contributors", [])):
                 cef = {
-                    **BASE_CEF_LIST,
+                    **consts.BASE_CEF_LIST,
                     "Author Email": contributor.get("authorEmail"),
                     "Author Name": contributor.get("authorName"),
                 }
@@ -468,7 +470,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                 matches_type = file_info.get("matchesType", [])
 
                 cef = {
-                    **BASE_CEF_LIST,
+                    **consts.BASE_CEF_LIST,
                     "externalId": file_info.get("id"),
                     "File Name": file_info.get("name"),
                     "File URL": file_info.get("url"),
@@ -485,7 +487,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                 for revision in filter(None, file_info.get("revisions", [])):
                     info = revision.get("info") or {}
                     rev_cef = {
-                        **BASE_CEF_LIST,
+                        **consts.BASE_CEF_LIST,
                         "Author Email": info.get("authorEmail"),
                         "Author Name": info.get("authorName"),
                         "Revision Hash": revision.get("hash"),
@@ -507,7 +509,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
             # Process file array
             for file_info in filter(None, item.get("file", [])):
                 cef = {
-                    **BASE_CEF_LIST,
+                    **consts.BASE_CEF_LIST,
                     "File Name": file_info.get("name"),
                     "fileHashMd5": file_info.get("md5"),
                     "fileHashSha1": file_info.get("sha1"),
@@ -520,14 +522,14 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
 
             # Process IP list
             for ip in filter(None, item.get("ipList", [])):
-                cef = {**BASE_CEF_LIST, "destinationAddress": ip}
+                cef = {**consts.BASE_CEF_LIST, "destinationAddress": ip}
                 additional_artifacts.append(
                     create_artifact(f"IP: {ip}", cef, "*network", "gib_indicator")
                 )
 
             # Process domain list
             for domain in filter(None, item.get("domainList", [])):
-                cef = {**BASE_CEF_LIST, "destinationDnsDomain": domain}
+                cef = {**consts.BASE_CEF_LIST, "destinationDnsDomain": domain}
                 additional_artifacts.append(
                     create_artifact(f"Domain: {domain}", cef, "*network", "gib_indicator")
                 )
@@ -560,7 +562,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
             # Process IP array
             for ip_info in filter(None, item.get("ip", [])):
                 ip_addr = ip_info.get("ip") if isinstance(ip_info, dict) else ip_info
-                cef = {**BASE_CEF_LIST, "destinationAddress": ip_addr}
+                cef = {**consts.BASE_CEF_LIST, "destinationAddress": ip_addr}
                 if isinstance(ip_info, dict):
                     extract_ipv4_fields(ip_info, cef)
                 additional_artifacts.append(
@@ -573,7 +575,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                 phishing_date = phishing.get("date") or {}
 
                 cef = {
-                    **BASE_CEF_LIST,
+                    **consts.BASE_CEF_LIST,
                     "externalId": phishing.get("id"),
                     "requestUrl": phishing.get("url"),
                     "Status": phishing.get("status"),
@@ -626,7 +628,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
             # Use "or []" because item.get() returns None if key exists with None value
             for download in filter(None, item.get("downloadedFrom") or []):
                 cef = {
-                    **BASE_CEF_LIST,
+                    **consts.BASE_CEF_LIST,
                     "requestUrl": download.get("url"),
                     "sourceHostName": download.get("domain"),
                     "Phishing URL": download.get("phishingUrl"),
@@ -652,7 +654,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                 else:
                     values_str = None
                 cef = {
-                    **BASE_CEF_LIST,
+                    **consts.BASE_CEF_LIST,
                     "Variable Type": var.get("type"),
                     "File Path": var.get("filePath"),
                     "Values": values_str,
