@@ -4,7 +4,7 @@ Publisher: Group-IB <br>
 Connector Version: 3.1.0 <br>
 Product Vendor: Group-IB <br>
 Product Name: Threat Intelligence <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app ingests incidents and IOCs from Group-IB Threat Intelligence
 
