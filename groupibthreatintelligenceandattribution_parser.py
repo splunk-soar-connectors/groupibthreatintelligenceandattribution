@@ -325,7 +325,7 @@ def parse_artifacts(chunk, collection_info, collection_name, debug_print=None, f
                     # Create Host information artifact if indexed data exists
                     indexed_data = get_nested_value(latest_event, "additionalData.indexed") or {}
                     if indexed_data and any(
-                        indexed_data.get(f) for f in consts.HOST_INFO_FIELD_MAPPING.keys()
+                        indexed_data.get(f) for f in consts.HOST_INFO_FIELD_MAPPING
                     ):
                         host_info_cef = {**consts.BASE_CEF_LIST}
                         if item.get("id"):

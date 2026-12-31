@@ -416,7 +416,7 @@ class GroupIbThreatIntelligenceAndAttributionConnector(BaseConnector):
         self._gib_tia_connector.set_verify(verify=not config.get("insecure", False))
 
         # Load enabled collections with their start dates
-        for collection in consts.INCIDENT_COLLECTIONS_INFO.keys():
+        for collection in consts.INCIDENT_COLLECTIONS_INFO:
             modified_collection = collection.replace("/", "_")
             if config.get(modified_collection):
                 start_date_key = modified_collection + "_start"
