@@ -17,8 +17,8 @@
             "email": "integration@group-ib.com"
         }
     ],
-    "app_version": "3.1.0",
-    "utctime_updated": "2026-12-30T05:25:55.585937Z",
+    "app_version": "3.1.1",
+    "utctime_updated": "2026-12-31T04:19:15.586240Z",
     "package_name": "phantom_groupibthreatintelligenceandattribution",
     "main_module": "groupibthreatintelligenceandattribution_connector.py",
     "min_phantom_version": "7.0.0",
